@@ -201,7 +201,7 @@ WHERE gastos.fechaVencimiento < CURDATE()
 GROUP BY gastos.id, viviendas.direccion, gastos.fechaEmision, gastos.fechaVencimiento, gastos.importe
 HAVING pendienteCobro > 0
 ORDER BY diasVencido DESC;
-
+ 
 DELIMITER //
 CREATE OR REPLACE PROCEDURE pAuditoriaCierreContratos()
 BEGIN
