@@ -1,8 +1,3 @@
--- ============================================================================
--- SCRIPT 1: CREACIÓN DE TABLAS Y RESTRICCIONES (DDL) - ROOMIEHUB
--- ============================================================================
-
--- 1. Borrado ordenado (de tablas hijas a tablas padre) para permitir re-ejecución
 DROP TABLE IF EXISTS Liquidaciones;
 DROP TABLE IF EXISTS Gastos;
 DROP TABLE IF EXISTS InquilinosContratos;
