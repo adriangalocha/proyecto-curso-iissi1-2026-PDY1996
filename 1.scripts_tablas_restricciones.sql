@@ -109,7 +109,7 @@ CREATE TABLE InquilinosContratos (
 );
 
 CREATE TABLE Liquidaciones (
-    liquidacionId INT PRIMARY KEY AUTO_INCREMENT,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     contratoId INT NOT NULL,
     gastoId INT NOT NULL,
     consignado DECIMAL(10, 2) NOT NULL,
