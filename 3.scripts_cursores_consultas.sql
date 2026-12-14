@@ -20,10 +20,10 @@ JOIN Viviendas ON habitaciones.viviendaId = viviendas.id;
 -- C1 (R.F.12.02 / R.N.19): Ranking de morosidad: inquilinos con liquidaciones pendientes,
 -- número de recibos sin saldar, deuda total y total abonado hasta la fecha.
 SELECT 
-    usuario.dni,
+    usuarios.dni,
     CONCAT(usuarios.nombre, ' ', usuarios.apellido) AS inquilino,
-    usuario.email,
-    inquilino.estatus,
+    usuarios.email,
+    inquilinos.estatus,
     COUNT(liquidaciones.id) AS recibosPendientes,
     SUM(liquidaciones.consignado) AS totalConsignado,
     SUM(liquidaciones.importeRecaudado) AS totalPagado,
