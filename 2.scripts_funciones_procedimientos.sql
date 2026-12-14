@@ -132,7 +132,7 @@ BEGIN
     FROM Contratos C
     JOIN Habitaciones H ON C.habitacionId = H.id
     WHERE H.viviendaId = vViviendaId
-      AND vFechaEmision BETWEEN C.fechaInicio AND C.fechaFinal;
+      AND (vFechaEmision BETWEEN C.fechaInicio AND C.fechaFinal);
 
     IF vNumContratos = 0 THEN
         SIGNAL SQLSTATE '45000'

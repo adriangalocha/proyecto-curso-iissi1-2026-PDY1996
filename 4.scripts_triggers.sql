@@ -7,7 +7,7 @@ BEGIN
     DECLARE vNumAvales INT;
     DECLARE vDniInquilino VARCHAR(15);
 
-    -- Comprobar R.N.10: El DNI del avalista no puede coincidir con el del inquilino
+    -- R.N.10: El DNI del avalista no puede coincidir con el del inquilino
     SELECT dni INTO vDniInquilino
     FROM Usuarios
     WHERE id = NEW.inquilinoId;

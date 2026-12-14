@@ -21,7 +21,7 @@ JOIN Viviendas ON habitaciones.viviendaId = viviendas.id;
 -- número de recibos sin saldar, deuda total y total abonado hasta la fecha.
 SELECT 
     usuario.dni,
-    CONCAT(U.nombre, ' ', U.apellido) AS inquilino,
+    CONCAT(usuarios.nombre, ' ', usuarios.apellido) AS inquilino,
     usuario.email,
     inquilino.estatus,
     COUNT(liquidaciones.id) AS recibosPendientes,
