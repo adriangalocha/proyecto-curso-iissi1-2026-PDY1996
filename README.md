@@ -444,13 +444,13 @@ para asegurarme de que los inquilinos siempre puedan acceder al sistema para abo
 
 ### 7.1. Justificación de la estrategia de transformación de jerarquías
 
-En el modelo conceptual se identifica la jerarquía de generalización/especialización entre la superclase **Usuario** y la subclase **Inquilino**, etiquetada con la restricción `{disjunta, incompleta}`.
+En el modelo conceptual se identifica la jerarquía de generalización/especialización entre la superclase **Usuario** y la subclase **Inquilino**, etiquetada con la restricción {disjunta, incompleta}.
 
-De las tres alternativas planteadas en el Tema 8 (*una relación por cada clase*, *una relación por cada subclase concreta*, o *una única relación para toda la jerarquía*), se ha seleccionado la estrategia de **una relación para cada clase de la jerarquía** (`Usuarios` e `Inquilinos`) por los siguientes motivos:
+De las tres alternativas planteadas en el Tema 8 (*una relación por cada clase*, *una relación por cada subclase concreta*, o *una única relación para toda la jerarquía*), se ha seleccionado la estrategia de **una relación para cada clase de la jerarquía** (Usuarios e Inquilinos) por los siguientes motivos:
 
-1. **Carácter incompleto de la jerarquía (`incompleta`):** Al no ser una jerarquía completa, existen instancias de `Usuario` (como los administradores del sistema) que no pertenecen a la subclase `Inquilino`. Si se aplicara la estrategia de una relación para cada subclase concreta, se perdería la capacidad de almacenar usuarios que no sean inquilinos.
-2. **Prevención de valores nulos y bases de datos dispersas:** Si se utilizara la estrategia de una única relación para toda la jerarquía, todos los usuarios que no fuesen inquilinos tendrían valores `null` en los atributos específicos (`documento`, `genero`, `estatus`, `ingreso`), generando una tabla dispersa con desperdicio de almacenamiento y necesidad de restricciones adicionales de nulidad.
-3. **Integridad referencial y aislamiento de asociaciones:** Mantener `Inquilinos` como una relación independiente cuya clave primaria es a la vez clave ajena hacia `Usuarios` (`PK(usuarioId)`, `FK(usuarioId) / Usuarios`) permite que asociaciones exclusivas del inquilino —como `firma` con `Contrato` o `posee` con `Aval`— apunten estrictamente a `Inquilinos`, impidiendo a nivel de esquema que un usuario genérico pueda firmar un contrato de alquiler.
+1. **Carácter incompleto de la jerarquía (incompleta):** Al no ser una jerarquía completa, existen instancias de Usuario (como los administradores del sistema) que no pertenecen a la subclase Inquilino. Si se aplicara la estrategia de una relación para cada subclase concreta, se perdería la capacidad de almacenar usuarios que no sean inquilinos.
+2. **Prevención de valores nulos y bases de datos dispersas:** Si se utilizara la estrategia de una única relación para toda la jerarquía, todos los usuarios que no fuesen inquilinos tendrían valores null en los atributos específicos (documento, genero, estatus, ingreso), generando una tabla dispersa con desperdicio de almacenamiento y necesidad de restricciones adicionales de nulidad.
+3. **Integridad referencial y aislamiento de asociaciones:** Mantener Inquilinos como una relación independiente cuya clave primaria es a la vez clave ajena hacia Usuarios (PK(usuarioId), FK(usuarioId) / Usuarios) permite que asociaciones exclusivas del inquilino —como firma con Contrato o posee con Aval— apunten estrictamente a Inquilinos, impidiendo a nivel de esquema que un usuario genérico pueda firmar un contrato de alquiler.
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
 
