@@ -119,3 +119,21 @@ CALL pRegistrarPagoLiquidacion(2, 20.00);
 
 -- PRUEBA T5 (R.N.19 - Morosidad): Intentar que Javier (Inquilino 4, con deuda de 250€) firme nuevo contrato -> DEBE DAR ERROR
 -- CALL pFormalizarContrato(4, 5, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 90 DAY), 300.00);
+
+
+
+-- F1: Ver la deuda pendiente del contrato con id = 1
+-- SELECT fDeudaPendienteContrato(1) AS deuda_pendiente;
+
+-- F2: Ver el estado derivado ('reservado', 'activo', 'finalizado') del contrato 1
+-- SELECT fEstadoContrato(1) AS estado_contrato;
+
+-- F3: Comprobar si la habitación 1 está libre entre el 1 de sept y el 30 de junio
+-- Devuelve 1 (TRUE = disponible) o 0 (FALSE = ocupada)
+-- SELECT fHabitacionDisponible(1, '2026-09-01', '2027-06-30') AS esta_disponible;
+
+-- F4: Ver la solvencia total (ingresos + avales) del inquilino con id = 1
+-- SELECT fSolvenciaTotalInquilino(1) AS solvencia_total;
+
+-- F5: Ver el porcentaje de ocupación actual de la vivienda con id = 1
+-- SELECT fPorcentajeOcupacionVivienda(1) AS porcentaje_ocupacion;

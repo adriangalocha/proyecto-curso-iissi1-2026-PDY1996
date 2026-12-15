@@ -16,7 +16,6 @@ FROM Contratos
 JOIN Habitaciones ON contratos.habitacionId = habitaciones.id
 JOIN Viviendas ON habitaciones.viviendaId = viviendas.id;
 
--- 10 CONSULTAS COMPLEJAS
 -- C1 (R.F.12.02 / R.N.19): Ranking de morosidad: inquilinos con liquidaciones pendientes,
 -- número de recibos sin saldar, deuda total y total abonado hasta la fecha.
 SELECT 
@@ -30,8 +29,8 @@ SELECT
     SUM(liquidaciones.consignado - liquidaciones.importeRecaudado) AS deudaPendiente
 FROM Usuarios
 JOIN Inquilinos ON usuarios.id = inquilinos.id
-JOIN InquilinosContratos ON inquilinos.id = inquilinosContrato.inquilinoId
-JOIN Contratos ON inquilinosContrato.contratoId = contratos.id
+JOIN InquilinosContratos IC ON inquilinos.id = IC.inquilinoId
+JOIN Contratos ON IC.contratoId = contratos.id
 JOIN Liquidaciones ON contratos.id = liquidaciones.contratoId
 WHERE liquidaciones.importeRecaudado < liquidaciones.consignado
 GROUP BY usuarios.id, usuarios.dni, usuarios.nombre, usuarios.apellido, usuarios.email, inquilinos.estatus
@@ -139,14 +138,19 @@ WHERE fEstadoContrato(contratos.id) IN ('reservado', 'activo')
 SELECT 
     viviendas.id AS viviendaId,
     viviendas.direccion,
-    COUNT(DISTINCT habitaciones.id) AS numHabitaciones,
-    SUM(habitaciones.precio) AS ingresoPotencialMensual,
-    COALESCE(SUM(CASE WHEN fEstadoContrato(contratos.id) = 'activo' THEN habitaciones.precio ELSE 0 END), 0.00) AS ingresoRealMensual,
+    (SELECT COUNT(*) 
+     FROM Habitaciones H 
+     WHERE H.viviendaId = viviendas.id) AS numHabitaciones,
+    COALESCE((SELECT SUM(H.precio) 
+              FROM Habitaciones H 
+              WHERE H.viviendaId = viviendas.id), 0.00) AS ingresoPotencialMensual,
+    COALESCE((SELECT SUM(H.precio) 
+              FROM Habitaciones H 
+              JOIN Contratos C ON H.id = C.habitacionId 
+              WHERE H.viviendaId = viviendas.id 
+                AND fEstadoContrato(C.id) = 'activo'), 0.00) AS ingresoRealMensual,
     fPorcentajeOcupacionVivienda(viviendas.id) AS porcentajeOcupacion
 FROM Viviendas
-JOIN Habitaciones ON viviendas.id = habitaciones.viviendaId
-LEFT JOIN Contratos ON habitaciones.id = contratos.habitacionId
-GROUP BY viviendas.id, viviendas.direccion
 ORDER BY ingresoRealMensual DESC;
 
 -- C8 (R.N.14 / R.N.19): Contratos con mayor carga de gastos acumulados frente a la fianza depositada,

@@ -1,20 +1,19 @@
--- 5 FUNCIONES
--- F1. Deuda pendiente total de un contrato concreto
+DELIMITER ;
 DELIMITER //
+
 CREATE OR REPLACE FUNCTION fDeudaPendienteContrato(pContratoId INT)
 RETURNS DECIMAL(10, 2)
 BEGIN
-    RETURN (
-        SELECT COALESCE(SUM(consignado - importeRecaudado), 0.00)
-        FROM Liquidaciones
-        WHERE contratoId = pContratoId
-    );
-END //
-DELIMITER ;
+    DECLARE vDeuda DECIMAL(10, 2);
 
--- F2. Atributo derivado '/estado' del contrato ('reservado', 'activo', 'finalizado')
--- Aplica R.N.19 (bloqueo de finalización por morosidad)
-DELIMITER //
+    SELECT COALESCE(SUM(consignado - importeRecaudado), 0.00)
+    INTO vDeuda
+    FROM Liquidaciones
+    WHERE contratoId = pContratoId;
+
+    RETURN vDeuda;
+END //
+
 CREATE OR REPLACE FUNCTION fEstadoContrato(pContratoId INT)
 RETURNS VARCHAR(20)
 BEGIN
@@ -41,10 +40,7 @@ BEGIN
         END IF;
     END IF;
 END //
-DELIMITER ;
 
--- F3. Comprueba disponibilidad de una habitación en un rango de fechas (R.N.02)
-DELIMITER //
 CREATE OR REPLACE FUNCTION fHabitacionDisponible(
     pHabitacionId INT,
     pFechaInicio DATE,
@@ -62,10 +58,7 @@ BEGIN
 
     RETURN (vSolapamientos = 0);
 END //
-DELIMITER ;
 
--- F4. Calcula la solvencia total (ingresos propios + suma de avales) de un inquilino (R.N.11 / R.N.23)
-DELIMITER //
 CREATE OR REPLACE FUNCTION fSolvenciaTotalInquilino(pInquilinoId INT)
 RETURNS DECIMAL(10, 2)
 BEGIN
@@ -82,10 +75,7 @@ BEGIN
 
     RETURN (vIngresoPropio + vIngresoAvales);
 END //
-DELIMITER ;
 
--- F5. Calcula el porcentaje de ocupación actual de una vivienda (0.00 a 100.00)
-DELIMITER //
 CREATE OR REPLACE FUNCTION fPorcentajeOcupacionVivienda(pViviendaId INT)
 RETURNS DECIMAL(5, 2)
 BEGIN
@@ -108,11 +98,7 @@ BEGIN
 
     RETURN ROUND((vPlazasOcupadas / vCapacidad) * 100, 2);
 END //
-DELIMITER ;
 
--- 5 PROCEDIMIENTOS ALMACENADOS
--- P1. Repartir un Gasto entre los contratos vigentes en la fecha de emisión (R.N.16, R.N.18)
-DELIMITER //
 CREATE OR REPLACE PROCEDURE pRepartirGasto(pGastoId INT)
 BEGIN
     DECLARE vViviendaId INT;
@@ -159,10 +145,7 @@ BEGIN
         WHERE gastoId = pGastoId AND contratoId = vPrimerContratoId;
     END IF;
 END //
-DELIMITER ;
 
--- P2. Registrar abono parcial o total sobre una liquidación (R.F.12.03)
-DELIMITER //
 CREATE OR REPLACE PROCEDURE pRegistrarPagoLiquidacion(
     pLiquidacionId INT,
     pCantidad DECIMAL(10, 2)
@@ -195,10 +178,7 @@ BEGIN
     SET importeRecaudado = importeRecaudado + pCantidad
     WHERE id = pLiquidacionId;
 END //
-DELIMITER ;
 
--- P3. Alta transaccional de Inquilino (inserta en Usuarios e Inquilinos) (R.F.03.01)
-DELIMITER //
 CREATE OR REPLACE PROCEDURE pInsertarInquilino(
     pDni VARCHAR(15),
     pContrasena VARCHAR(255),
@@ -218,10 +198,7 @@ BEGIN
     INSERT INTO Inquilinos (id, documento, genero, estatus, ingreso)
     VALUES (LAST_INSERT_ID(), pDocumento, pGenero, pEstatus, pIngreso);
 END //
-DELIMITER ;
 
--- P4. Formalizar un Contrato y vincularlo al Inquilino validando aval/ingresos (R.F.07.01, R.N.09, R.N.23)
-DELIMITER //
 CREATE OR REPLACE PROCEDURE pFormalizarContrato(
     pInquilinoId INT,
     pHabitacionId INT,
@@ -237,7 +214,6 @@ BEGIN
     SELECT ingreso INTO vIngreso FROM Inquilinos WHERE id = pInquilinoId;
     SELECT COUNT(*) INTO vNumAvales FROM Avales WHERE inquilinoId = pInquilinoId;
 
-    -- R.N.09 y R.N.23: Si no tiene ingresos/nómina, requiere aval obligatorio
     IF (vIngreso IS NULL OR vIngreso = 0.00) AND vNumAvales = 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Error (R.N.09/R.N.23): Inquilino sin ingresos requiere al menos un avalista.';
@@ -251,10 +227,7 @@ BEGIN
     INSERT INTO InquilinosContratos (inquilinoId, contratoId)
     VALUES (pInquilinoId, vNuevoContratoId);
 END //
-DELIMITER ;
 
--- P5. Prorrogar fecha final de un contrato verificando que no haya solapamientos posteriores (R.F.07.03, R.N.02)
-DELIMITER //
 CREATE OR REPLACE PROCEDURE pProrrogarContrato(
     pContratoId INT,
     pNuevaFechaFinal DATE
@@ -288,4 +261,5 @@ BEGIN
     SET fechaFinal = pNuevaFechaFinal
     WHERE id = pContratoId;
 END //
+
 DELIMITER ;

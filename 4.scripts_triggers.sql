@@ -1,5 +1,5 @@
-DELIMITER //
 -- Trigger 1. Límite de 3 avales por inquilino (Diagrama RN01) y prevención de auto-aval (R.N.10)
+DELIMITER //
 CREATE OR REPLACE TRIGGER tValidarAvalInquilino
 BEFORE INSERT ON Avales
 FOR EACH ROW
