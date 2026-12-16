@@ -1,6 +1,8 @@
+-- 5 FUNCIONES
 DELIMITER ;
-DELIMITER //
 
+-- F1. Deuda pendiente total de un contrato concreto
+DELIMITER //
 CREATE OR REPLACE FUNCTION fDeudaPendienteContrato(pContratoId INT)
 RETURNS DECIMAL(10, 2)
 BEGIN
@@ -14,6 +16,8 @@ BEGIN
     RETURN vDeuda;
 END //
 
+-- F2. Atributo derivado '/estado' del contrato ('reservado', 'activo', 'finalizado')
+-- Aplica R.N.19 (bloqueo de finalización por morosidad)
 CREATE OR REPLACE FUNCTION fEstadoContrato(pContratoId INT)
 RETURNS VARCHAR(20)
 BEGIN
@@ -41,6 +45,7 @@ BEGIN
     END IF;
 END //
 
+-- F3. Comprueba disponibilidad de una habitación en un rango de fechas (R.N.02)
 CREATE OR REPLACE FUNCTION fHabitacionDisponible(
     pHabitacionId INT,
     pFechaInicio DATE,
@@ -59,6 +64,7 @@ BEGIN
     RETURN (vSolapamientos = 0);
 END //
 
+-- F4. Calcula la solvencia total (ingresos propios + suma de avales) de un inquilino (R.N.11 / R.N.23)
 CREATE OR REPLACE FUNCTION fSolvenciaTotalInquilino(pInquilinoId INT)
 RETURNS DECIMAL(10, 2)
 BEGIN
@@ -76,6 +82,7 @@ BEGIN
     RETURN (vIngresoPropio + vIngresoAvales);
 END //
 
+-- F5. Calcula el porcentaje de ocupación actual de una vivienda (0.00 a 100.00)
 CREATE OR REPLACE FUNCTION fPorcentajeOcupacionVivienda(pViviendaId INT)
 RETURNS DECIMAL(5, 2)
 BEGIN
@@ -99,6 +106,8 @@ BEGIN
     RETURN ROUND((vPlazasOcupadas / vCapacidad) * 100, 2);
 END //
 
+--5 PROCEDIMIENTOS
+-- P1. Repartir un Gasto entre los contratos vigentes en la fecha de emisión (R.N.16, R.N.18)
 CREATE OR REPLACE PROCEDURE pRepartirGasto(pGastoId INT)
 BEGIN
     DECLARE vViviendaId INT;
@@ -146,6 +155,7 @@ BEGIN
     END IF;
 END //
 
+-- P2. Registrar abono parcial o total sobre una liquidación (R.F.12.03)
 CREATE OR REPLACE PROCEDURE pRegistrarPagoLiquidacion(
     pLiquidacionId INT,
     pCantidad DECIMAL(10, 2)
@@ -179,6 +189,7 @@ BEGIN
     WHERE id = pLiquidacionId;
 END //
 
+-- P3. Alta transaccional de Inquilino (inserta en Usuarios e Inquilinos) (R.F.03.01)
 CREATE OR REPLACE PROCEDURE pInsertarInquilino(
     pDni VARCHAR(15),
     pContrasena VARCHAR(255),
@@ -199,6 +210,7 @@ BEGIN
     VALUES (LAST_INSERT_ID(), pDocumento, pGenero, pEstatus, pIngreso);
 END //
 
+-- P4. Formalizar un Contrato y vincularlo al Inquilino validando aval/ingresos (R.F.07.01, R.N.09, R.N.23)
 CREATE OR REPLACE PROCEDURE pFormalizarContrato(
     pInquilinoId INT,
     pHabitacionId INT,
@@ -228,6 +240,7 @@ BEGIN
     VALUES (pInquilinoId, vNuevoContratoId);
 END //
 
+-- P5. Prorrogar fecha final de un contrato verificando que no haya solapamientos posteriores (R.F.07.03, R.N.02)
 CREATE OR REPLACE PROCEDURE pProrrogarContrato(
     pContratoId INT,
     pNuevaFechaFinal DATE
